@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>网页版坦克大战</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <section class="top-panel">
+      <div>
+        <h1>坦克大战</h1>
+        <p>W A S D 移动，空格键发射炮弹</p>
+      </div>
+
+      <div class="stats">
+        <span>关卡：<strong id="levelText">1</strong></span>
+        <span>得分：<strong id="scoreText">0</strong></span>
+        <span>生命：<strong id="livesText">3</strong></span>
+        <span>敌人：<strong id="enemyText">3</strong></span>
+      </div>
+    </section>
+
+    <section class="game-area">
+      <canvas id="gameCanvas" width="640" height="640" aria-label="坦克大战游戏画面"></canvas>
+      <div id="messageBox" class="message-box">
+        <strong id="messageTitle">坦克大战</strong>
+        <span id="messageText">点击“开始游戏”进入战场</span>
+      </div>
+    </section>
+
+    <section class="controls">
+      <button id="startButton" type="button">开始游戏</button>
+      <button id="restartButton" type="button">重新开始</button>
+    </section>
+
+    <section class="legend" aria-label="地图图例">
+      <span><i class="legend-brick"></i>砖墙</span>
+      <span><i class="legend-steel"></i>钢墙</span>
+      <span><i class="legend-grass"></i>草地</span>
+      <span><i class="legend-water"></i>水面</span>
+      <span><i class="legend-base"></i>基地</span>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
