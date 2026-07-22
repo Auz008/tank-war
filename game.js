@@ -10,6 +10,8 @@ const messageTitle = document.getElementById("messageTitle");
 const messageText = document.getElementById("messageText");
 const startButton = document.getElementById("startButton");
 const restartButton = document.getElementById("restartButton");
+const touchControls = document.getElementById("touchControls");
+const touchControlButtons = Array.from(document.querySelectorAll("[data-control]"));
 
 const TILE = 32;
 const COLS = 20;
@@ -127,7 +129,13 @@ const ENEMY_SPAWNS = [
   { x: 15, y: 0 }
 ];
 
-const keys = {};
+const playerControls = {
+  up: new Set(),
+  down: new Set(),
+  left: new Set(),
+  right: new Set(),
+  fire: new Set()
+};
 let map = [];
 let player;
 let enemies = [];
@@ -189,7 +197,7 @@ function loadLevel(levelIndex, livesToKeep) {
   enemies = createEnemiesForLevel(level);
 
   bullets = [];
-  keys.space = false;
+  clearPlayerControls();
 }
 
 function createEnemiesForLevel(level) {
@@ -279,23 +287,23 @@ function updatePlayer(dt) {
   // 玩家移动逻辑：
   // 每一帧检查键盘状态，W/A/S/D 会改变方向和本帧要移动的距离。
   // 真正改变坐标前，会先调用 canMoveTo 做碰撞检测，避免坦克穿墙或开进水里。
-  if (keys.w) {
+  if (isControlActive("up")) {
     moveY = -player.speed * dt;
     player.dir = "up";
-  } else if (keys.s) {
+  } else if (isControlActive("down")) {
     moveY = player.speed * dt;
     player.dir = "down";
-  } else if (keys.a) {
+  } else if (isControlActive("left")) {
     moveX = -player.speed * dt;
     player.dir = "left";
-  } else if (keys.d) {
+  } else if (isControlActive("right")) {
     moveX = player.speed * dt;
     player.dir = "right";
   }
 
   moveTank(player, moveX, moveY);
 
-  if (keys.space) {
+  if (isControlActive("fire")) {
     shoot(player, "player");
   }
 }
@@ -794,31 +802,130 @@ function hideMessage() {
 }
 
 window.addEventListener("keydown", event => {
-  const key = event.key.toLowerCase();
+  const control = getKeyboardControl(event);
 
-  if (key === "w" || key === "a" || key === "s" || key === "d") {
-    keys[key] = true;
-  }
-
-  if (event.code === "Space") {
-    keys.space = true;
+  if (control) {
+    setControlSource(control, `key:${event.code}`, true);
     event.preventDefault();
   }
 });
 
 window.addEventListener("keyup", event => {
-  const key = event.key.toLowerCase();
+  const control = getKeyboardControl(event);
 
-  if (key === "w" || key === "a" || key === "s" || key === "d") {
-    keys[key] = false;
-  }
-
-  if (event.code === "Space") {
-    keys.space = false;
+  if (control) {
+    setControlSource(control, `key:${event.code}`, false);
+    event.preventDefault();
   }
 });
+
+function getKeyboardControl(event) {
+  const key = event.key.toLowerCase();
+
+  if (key === "w" || event.code === "ArrowUp") return "up";
+  if (key === "s" || event.code === "ArrowDown") return "down";
+  if (key === "a" || event.code === "ArrowLeft") return "left";
+  if (key === "d" || event.code === "ArrowRight") return "right";
+  if (event.code === "Space") return "fire";
+  return null;
+}
+
+function isControlActive(control) {
+  return playerControls[control].size > 0;
+}
+
+function setControlSource(control, source, active) {
+  if (!playerControls[control]) return;
+
+  if (active) {
+    playerControls[control].add(source);
+  } else {
+    playerControls[control].delete(source);
+  }
+
+  updateTouchButtonState(control);
+}
+
+function clearPlayerControls() {
+  Object.keys(playerControls).forEach(control => {
+    playerControls[control].clear();
+    updateTouchButtonState(control);
+  });
+}
+
+function updateTouchButtonState(control) {
+  touchControlButtons
+    .filter(button => button.dataset.control === control)
+    .forEach(button => button.classList.toggle("is-active", isControlActive(control)));
+}
+
+function pressTouchControl(control, source) {
+  setControlSource(control, source, true);
+
+  if (control === "fire" && gameRunning && player) {
+    shoot(player, "player");
+  }
+}
+
+function releaseTouchControl(control, source) {
+  setControlSource(control, source, false);
+}
+
+function bindTouchControls() {
+  touchControlButtons.forEach(button => {
+    const control = button.dataset.control;
+    const touchSource = `touch:${control}`;
+    const mouseSource = `mouse:${control}`;
+
+    button.addEventListener("touchstart", event => {
+      event.preventDefault();
+      pressTouchControl(control, touchSource);
+    }, { passive: false });
+
+    button.addEventListener("touchend", event => {
+      event.preventDefault();
+      releaseTouchControl(control, touchSource);
+    }, { passive: false });
+
+    button.addEventListener("touchcancel", event => {
+      event.preventDefault();
+      releaseTouchControl(control, touchSource);
+    }, { passive: false });
+
+    button.addEventListener("mousedown", event => {
+      event.preventDefault();
+      pressTouchControl(control, mouseSource);
+    });
+
+    button.addEventListener("mouseup", event => {
+      event.preventDefault();
+      releaseTouchControl(control, mouseSource);
+    });
+
+    button.addEventListener("mouseleave", () => {
+      releaseTouchControl(control, mouseSource);
+    });
+  });
+
+  window.addEventListener("mouseup", () => {
+    ["up", "down", "left", "right", "fire"].forEach(control => {
+      setControlSource(control, `mouse:${control}`, false);
+    });
+  });
+
+  document.addEventListener("touchmove", event => {
+    if (event.target instanceof Element && (event.target.closest("#touchControls") || event.target === canvas)) {
+      event.preventDefault();
+    }
+  }, { passive: false });
+
+  touchControls.addEventListener("contextmenu", event => {
+    event.preventDefault();
+  });
+}
 
 startButton.addEventListener("click", startGame);
 restartButton.addEventListener("click", restartGame);
 
+bindTouchControls();
 resetGame();
