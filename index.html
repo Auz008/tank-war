@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>网页版坦克大战</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -30,6 +30,8 @@
       </div>
     </section>
 
+    <p class="rotate-hint">横屏体验更好，旋转手机可以获得更大的战场视野。</p>
+
     <section class="controls">
       <button id="startButton" type="button">开始游戏</button>
       <button id="restartButton" type="button">重新开始</button>
@@ -43,6 +45,17 @@
       <span><i class="legend-base"></i>基地</span>
     </section>
   </main>
+
+  <nav id="touchControls" class="touch-controls" aria-label="手机触控操作">
+    <div class="touch-dpad" aria-label="虚拟方向键">
+      <button class="touch-button touch-up" type="button" data-control="up" aria-label="向上">▲</button>
+      <button class="touch-button touch-left" type="button" data-control="left" aria-label="向左">◀</button>
+      <button class="touch-button touch-right" type="button" data-control="right" aria-label="向右">▶</button>
+      <button class="touch-button touch-down" type="button" data-control="down" aria-label="向下">▼</button>
+    </div>
+
+    <button class="touch-button fire-button" type="button" data-control="fire" aria-label="开火">开火</button>
+  </nav>
 
   <script src="game.js"></script>
 </body>
